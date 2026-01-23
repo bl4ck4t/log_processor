@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, fs::File, io::{self, BufRead, BufReader}};
 
 #[derive(Debug, Eq, PartialEq, Hash)]
 enum LogLevel {
@@ -7,20 +7,18 @@ enum LogLevel {
     Error,
 }
 
-fn main() {
-    let lines = vec![
-        "INFO server started",
-        "ERROR failed to connect",
-        "INFO request received",
-        "WARN retrying",
-        "ERROR timeout",
-    ];
+fn main() -> io::Result<()>{
 
-    let counts = count_log_level(lines);
+    let file = File::open("test.log")?;
+    let reader = BufReader::new(file);
+
+    let counts = count_log_level(reader.lines().flatten());
 
     for (level, count) in counts {
         println!("{:?}: {}", level, count)
     }
+
+    Ok(())
 }
 
 fn parse_log_level(line: &str) -> Option<LogLevel> {
